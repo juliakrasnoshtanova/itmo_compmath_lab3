@@ -1,0 +1,30 @@
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 30}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["simpson formula"]
+    title --> input[/"Ввод: function, a, b, n"/]
+
+    input --> even{"n четное?"}
+    even -- "Нет" --> erreven[/"Вывод: ошибка<br/>n должно быть четным"/]
+    erreven --> endfail(["Конец"])
+
+    even -- "Да" --> edges["left ← f(a)<br/>right ← f(b)"]
+    edges --> edgefinite{"left и right<br/>конечны?"}
+    edgefinite -- "Нет" --> error[/"Вывод: ошибка<br/>вычисления f(x)"/]
+    error --> endfail
+
+    edgefinite -- "Да" --> init["h ← (b - a) / n<br/>total ← left + right<br/>i ← 1"]
+    init --> loop{"i < n?"}
+    loop -- "Нет" --> result["I ← h · total / 3"]
+    result --> output[/"Вывод: I"/]
+    output --> endok(["Конец"])
+
+    loop -- "Да" --> parity{"i четное?"}
+    parity -- "Да" --> evencoef["coef ← 2"]
+    parity -- "Нет" --> oddcoef["coef ← 4"]
+    evencoef --> value["x ← a + i · h<br/>value ← f(x)"]
+    oddcoef --> value
+    value --> finite{"value конечно?"}
+    finite -- "Нет" --> error
+    finite -- "Да" --> add["total ← total + coef · value<br/>i ← i + 1"]
+    add --> loop

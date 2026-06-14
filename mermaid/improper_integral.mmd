@@ -1,0 +1,37 @@
+%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 26}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["improper integration"]
+    title --> input[/"Ввод: function, plan, eps, method"/]
+
+    input --> init["total ← пусто<br/>partEps ← eps / число участков<br/>i ← 0"]
+    init --> loop{"i < число участков?"}
+    loop -- "Нет" --> empty{"total пусто?"}
+    empty -- "Да" --> zero[/"Вывод: нулевой результат"/]
+    zero --> endzero(["Конец"])
+    empty -- "Нет" --> output[/"Вывод: сумма участков"/]
+    output --> endok(["Конец"])
+
+    loop -- "Да" --> segment["segment ← очередной участок<br/>определить разрыв слева<br/>и разрыв справа"]
+    segment --> size{"длина участка > 0?"}
+    size -- "Нет" --> skip["part ← пусто"]
+    size -- "Да" --> both{"разрыв есть<br/>с двух сторон?"}
+
+    both -- "Да" --> split["mid ← середина участка<br/>left ← регуляризовать левую часть<br/>right ← регуляризовать правую часть<br/>part ← left + right"]
+    both -- "Нет" --> leftonly{"разрыв есть<br/>слева?"}
+    leftonly -- "Да" --> leftpart["part ← регуляризовать<br/>левую границу"]
+    leftonly -- "Нет" --> rightonly{"разрыв есть<br/>справа?"}
+    rightonly -- "Да" --> rightpart["part ← регуляризовать<br/>правую границу"]
+    rightonly -- "Нет" --> regular["part ← уточнить по Рунге<br/>на обычном участке"]
+
+    split --> combine
+    leftpart --> regularize
+    rightpart --> regularize
+    regularize["q ← степень замены по показателю<br/>x ← a + tᵠ или x ← b - tᵠ<br/>g(t) ← f(x) · q · tᵠ⁻¹"]
+    regularize --> solvepart["part ← уточнить по Рунге<br/>для g(t) на новом отрезке"]
+    solvepart --> combine
+    regular --> combine
+    skip --> combine
+
+    combine["total ← total + part<br/>i ← i + 1"]
+    combine --> loop

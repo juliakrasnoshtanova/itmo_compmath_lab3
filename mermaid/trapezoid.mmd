@@ -1,0 +1,22 @@
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 30}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["trapezoid formula"]
+    title --> input[/"Ввод: function, a, b, n"/]
+
+    input --> edges["left ← f(a)<br/>right ← f(b)"]
+    edges --> edgefinite{"left и right<br/>конечны?"}
+    edgefinite -- "Нет" --> error[/"Вывод: ошибка<br/>вычисления f(x)"/]
+    error --> endfail(["Конец"])
+
+    edgefinite -- "Да" --> init["h ← (b - a) / n<br/>total ← 0.5 · (left + right)<br/>i ← 1"]
+    init --> loop{"i < n?"}
+    loop -- "Нет" --> result["I ← h · total"]
+    result --> output[/"Вывод: I"/]
+    output --> endok(["Конец"])
+
+    loop -- "Да" --> step["x ← a + i · h<br/>value ← f(x)"]
+    step --> finite{"value конечно?"}
+    finite -- "Нет" --> error
+    finite -- "Да" --> add["total ← total + value<br/>i ← i + 1"]
+    add --> loop

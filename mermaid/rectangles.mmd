@@ -1,0 +1,25 @@
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 30}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["rectangle formula"]
+    title --> input[/"Ввод: function, a, b, n, type"/]
+
+    input --> init["h ← (b - a) / n<br/>sum ← 0<br/>i ← 0"]
+    init --> loop{"i < n?"}
+    loop -- "Нет" --> result["I ← h · sum"]
+    result --> output[/"Вывод: I"/]
+    output --> endok(["Конец"])
+
+    loop -- "Да" --> typecheck{"type"}
+    typecheck -- "left" --> left["x ← a + i · h"]
+    typecheck -- "right" --> right["x ← a + (i + 1) · h"]
+    typecheck -- "midpoint" --> mid["x ← a + (i + 0.5) · h"]
+
+    left --> value["value ← f(x)"]
+    right --> value
+    mid --> value
+    value --> finite{"value конечно?"}
+    finite -- "Нет" --> error[/"Вывод: ошибка<br/>вычисления f(x)"/]
+    error --> endfail(["Конец"])
+    finite -- "Да" --> add["sum ← sum + value<br/>i ← i + 1"]
+    add --> loop

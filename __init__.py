@@ -1,0 +1,2 @@
+"""Numerical integration lab package."""
+

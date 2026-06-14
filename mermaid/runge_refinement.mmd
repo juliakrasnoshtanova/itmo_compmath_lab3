@@ -1,0 +1,18 @@
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 30}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["regular integration"]
+    title --> input[/"Ввод: function, a, b, eps, method"/]
+
+    input --> init["n ← 4<br/>coarse ← formula(a, b, n)<br/>current ← coarse<br/>runge ← ∞<br/>converged ← False<br/>refinement ← 0"]
+    init --> loop{"refinement < 42?"}
+    loop -- "Нет" --> output[/"Вывод: current, previous,<br/>runge, h, n, converged"/]
+    output --> endok(["Конец"])
+
+    loop -- "Да" --> refine["nextN ← 2 · n<br/>current ← formula(a, b, nextN)"]
+    refine --> estimate["previous ← coarse<br/>runge ← |current - coarse| / (2ᵖ - 1)<br/>n ← nextN<br/>refinement ← refinement + 1"]
+    estimate --> stop{"runge ≤ eps?"}
+    stop -- "Да" --> accept["converged ← True"]
+    accept --> output
+    stop -- "Нет" --> update["coarse ← current"]
+    update --> loop

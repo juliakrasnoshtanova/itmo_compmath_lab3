@@ -1,0 +1,338 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[russian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Menlo}
+
+\geometry{margin=2cm}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.35em}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    columns=fullflexible,
+    keepspaces=true
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        Федеральное государственное автономное образовательное учреждение\\
+        высшего образования\\
+        <<Национальный исследовательский университет ИТМО>>
+
+        \vspace*{0.28\textheight}
+
+        {\Large \textbf{Отчёт}}\\
+        {\large \textbf{По лабораторной работе №3}}\\
+        {\large по дисциплине <<Вычислительная математика>>}\\
+        {\large \textbf{Вариант: 4}}
+    \end{center}
+
+    \vfill
+
+    \begin{flushright}
+        Студент:\\
+        Красноштанова Юлия Николаевна\\
+        Группа Р3216\\
+        Преподаватель:\\
+        Наумова Надежда Александровна
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        г. Санкт-Петербург 2026
+    \end{center}
+\end{titlepage}
+
+\section*{Цель работы}
+Найти приближенное значение определенного интеграла с требуемой точностью различными численными методами и сравнить результаты с точным значением.
+
+\section*{Задание}
+\begin{enumerate}
+    \item Выбрать подынтегральную функцию из списка, предложенного программой.
+    \item Ввести пределы интегрирования $a$, $b$ и точность вычисления $\varepsilon$.
+    \item Выбрать численный метод: левые, правые или средние прямоугольники, трапеции, Симпсон.
+    \item Начать расчет с $n=4$ и уточнять число разбиений по правилу Рунге.
+    \item Вывести значение интеграла, число разбиений, шаг, оценку погрешности и статус сходимости.
+    \item Для несобственных интегралов второго рода определить сходимость и, если интеграл сходится, вычислить его по выбранному методу.
+\end{enumerate}
+
+\section*{Рабочие формулы}
+Пусть отрезок $[a;b]$ разбит на $n$ равных частей:
+\[
+    h=\frac{b-a}{n}, \qquad x_i=a+ih.
+\]
+
+\subsection*{Методы прямоугольников}
+Левые прямоугольники:
+\[
+    I \approx h\sum_{i=0}^{n-1} f(x_i).
+\]
+Правые прямоугольники:
+\[
+    I \approx h\sum_{i=1}^{n} f(x_i).
+\]
+Средние прямоугольники:
+\[
+    I \approx h\sum_{i=0}^{n-1} f\left(a+\left(i+\frac12\right)h\right).
+\]
+
+\subsection*{Метод трапеций}
+\[
+    I \approx h\left(\frac{f(a)+f(b)}{2}+\sum_{i=1}^{n-1}f(x_i)\right).
+\]
+
+\subsection*{Метод Симпсона}
+Для четного $n$:
+\[
+    I \approx \frac{h}{3}\left(f(a)+4\sum_{i=1,3,\ldots}^{n-1}f(x_i)+2\sum_{i=2,4,\ldots}^{n-2}f(x_i)+f(b)\right).
+\]
+
+\subsection*{Формула Ньютона-Котеса}
+Для вычислительной части используется формула Ньютона-Котеса при $n=6$:
+\[
+    I_{NC6}=\frac{b-a}{840}
+    \left(41f(x_0)+216f(x_1)+27f(x_2)+272f(x_3)+27f(x_4)+216f(x_5)+41f(x_6)\right).
+\]
+
+\subsection*{Правило Рунге}
+После удвоения числа разбиений программа оценивает погрешность:
+\[
+    R=\frac{|I_{2n}-I_n|}{2^p-1},
+\]
+где $p$ -- порядок метода. Для левых и правых прямоугольников $p=1$, для средних прямоугольников и трапеций $p=2$, для метода Симпсона $p=4$. Расчет останавливается при $R\le\varepsilon$.
+
+\subsection*{Несобственные интегралы второго рода}
+Если функция имеет бесконечный разрыв на границе, программа выполняет замену переменной:
+\[
+    x=a+t^q
+\]
+для левой границы и
+\[
+    x=b-t^q
+\]
+для правой границы. Если разрыв находится внутри интервала, отрезок разбивается на части. Для каждой стороны оценивается показатель особенности; если показатель не меньше $0{,}98$, программа считает интеграл расходящимся и выводит сообщение <<Интеграл не существует>>.
+
+\section*{Вычислительная часть}
+Для варианта 4 задан интеграл:
+\[
+    I=\int_{-3}^{-1}(-2x^3-4x^2+8x-4)\,dx.
+\]
+
+Первообразная:
+\[
+    F(x)=-\frac{x^4}{2}-\frac{4x^3}{3}+4x^2-4x.
+\]
+
+Точное значение:
+\[
+\begin{aligned}
+    I &= F(-1)-F(-3)\\
+      &= -\frac{104}{3}\\
+      &\approx -34{,}666667.
+\end{aligned}
+\]
+
+\subsection*{Формула Ньютона-Котеса при $n=6$}
+Для $a=-3$, $b=-1$ шаг равен
+\[
+    h=\frac{-1-(-3)}{6}=\frac13.
+\]
+Узлы имеют вид $x_i=-3+\frac{i}{3}$, $i=0,\ldots,6$. По формуле Ньютона-Котеса:
+\[
+    I_{NC6}=\frac{2}{840}\sum_{i=0}^{6}c_i f(x_i)=-\frac{104}{3}\approx -34{,}666667.
+\]
+Так как подынтегральная функция является многочленом третьей степени, формула Ньютона-Котеса шестого порядка дает точное значение с машинной погрешностью.
+
+\subsection*{Средние прямоугольники, трапеции и Симпсон при $n=10$}
+При $h=0{,}2$ получены значения:
+\[
+    I_{\text{mid}}=-34{,}72,\qquad
+    I_{\text{trap}}=-34{,}56,\qquad
+    I_{\text{simp}}=-34{,}666667.
+\]
+
+\begin{table}[H]
+    \centering
+    \caption{Сравнение результатов с точным значением}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{5.1cm}ccc}
+        \toprule
+        Метод & Значение & Абсолютная ошибка & Относительная ошибка\\
+        \midrule
+        Ньютона-Котеса, $n=6$ & -34,666667 & 0 & 0\\
+        Средние прямоугольники, $n=10$ & -34,72 & 0,053333 & 0,001538\\
+        Трапеции, $n=10$ & -34,56 & 0,106667 & 0,003077\\
+        Симпсон, $n=10$ & -34,666667 & 0 & 0\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section*{Блок-схемы реализованных алгоритмов}
+Блок-схемы построены по фактической структуре программы: применение квадратурной формулы и уточнение результата по правилу Рунге.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{report_assets/runge_refinement.png}
+    \caption{Блок-схема уточнения результата по правилу Рунге}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{report_assets/rectangles.png}
+    \caption{Блок-схема методов прямоугольников}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{report_assets/trapezoid.png}
+    \caption{Блок-схема метода трапеций}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{report_assets/simpson.png}
+    \caption{Блок-схема метода Симпсона}
+\end{figure}
+
+\section*{Реализация численного метода}
+Для программной части варианта 4 реализованы методы:
+\begin{itemize}
+    \item метод левых прямоугольников;
+    \item метод правых прямоугольников;
+    \item метод средних прямоугольников;
+    \item метод трапеций;
+    \item метод Симпсона.
+\end{itemize}
+
+Ниже приведены фрагменты реализации всех численных методов, требуемых для варианта 4.
+Приложение реализовано на Python с использованием библиотеки \texttt{PySide6}. График строится отдельным модулем \texttt{plotting.py}, а вычислительное ядро вынесено в модуль \texttt{laba3/numerical.py}.
+
+\subsection*{Метод левых прямоугольников}
+\begin{lstlisting}[language=Python,caption={Фрагмент реализации метода левых прямоугольников}]
+def left_rectangles(function: FunctionSpec, a: float, b: float, n: int) -> float:
+    h = (b - a) / n
+    return h * sum(_checked_value(function, a + i * h, "f(x_i)") for i in range(n))
+\end{lstlisting}
+
+\subsection*{Метод правых прямоугольников}
+\begin{lstlisting}[language=Python,caption={Фрагмент реализации метода правых прямоугольников}]
+def right_rectangles(function: FunctionSpec, a: float, b: float, n: int) -> float:
+    h = (b - a) / n
+    return h * sum(_checked_value(function, a + i * h, "f(x_i)") for i in range(1, n + 1))
+\end{lstlisting}
+
+\subsection*{Метод средних прямоугольников}
+\begin{lstlisting}[language=Python,caption={Фрагмент реализации метода средних прямоугольников}]
+def midpoint_rectangles(function: FunctionSpec, a: float, b: float, n: int) -> float:
+    h = (b - a) / n
+    return h * sum(_checked_value(function, a + (i + 0.5) * h, "f(x_i+1/2)") for i in range(n))
+\end{lstlisting}
+
+\subsection*{Метод трапеций}
+\begin{lstlisting}[language=Python,caption={Фрагмент реализации метода трапеций}]
+def trapezoid(function: FunctionSpec, a: float, b: float, n: int) -> float:
+    h = (b - a) / n
+    total = 0.5 * (_checked_value(function, a, "f(a)") + _checked_value(function, b, "f(b)"))
+    total += sum(_checked_value(function, a + i * h, "f(x_i)") for i in range(1, n))
+    return total * h
+\end{lstlisting}
+
+\subsection*{Метод Симпсона}
+\begin{lstlisting}[language=Python,caption={Фрагмент реализации метода Симпсона}]
+def simpson(function: FunctionSpec, a: float, b: float, n: int) -> float:
+    if n % 2 != 0:
+        raise ValueError("Для формулы Симпсона число разбиений должно быть четным.")
+    h = (b - a) / n
+    total = _checked_value(function, a, "f(a)") + _checked_value(function, b, "f(b)")
+    for i in range(1, n):
+        total += (4.0 if i % 2 else 2.0) * _checked_value(function, a + i * h, "f(x_i)")
+    return total * h / 3.0
+\end{lstlisting}
+
+\subsection*{Уточнение по правилу Рунге}
+\begin{lstlisting}[language=Python,caption={Фрагмент реализации правила Рунге}]
+def _solve_regular(function: FunctionSpec, a: float, b: float, eps: float, method: MethodSpec):
+    n = INITIAL_PARTITIONS
+    coarse = method.formula(function, a, b, n)
+    current = coarse
+    previous = coarse
+    runge = math.inf
+    refinements = 0
+    converged = False
+    while refinements < MAX_REFINEMENTS:
+        next_n = n * 2
+        current = method.formula(function, a, b, next_n)
+        runge = abs(current - coarse) / (2.0**method.order - 1.0)
+        previous = coarse
+        refinements += 1
+        n = next_n
+        if runge <= eps:
+            converged = True
+            break
+        coarse = current
+    return current, previous, runge, (b - a) / n, n, converged
+\end{lstlisting}
+
+\section*{Пример работы}
+Программа поддерживает выбор одной из встроенных функций, выбор метода, ввод границ интегрирования и точности с клавиатуры. Числа можно вводить с точкой или запятой в качестве десятичного разделителя.
+
+\subsection*{Набор 1: функция варианта 4}
+Для функции варианта 4 на отрезке $[-3;-1]$ методом Симпсона при $\varepsilon=0{,}001$ программа получает:
+\begin{quote}
+    Значение интеграла: $-34{,}666666666666664$; число разбиений $n=8$; оценка по правилу Рунге равна $0$; статус: сошлось.
+\end{quote}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/screenshot_variant4.png}
+    \caption{Пример работы программы для функции варианта 4}
+\end{figure}
+
+\subsection*{Набор 2: несобственный интеграл с разрывом внутри отрезка}
+Для функции $1/\sqrt{|x|}$ на отрезке $[-1;4]$ программа обнаруживает разрыв в точке $x=0$, проверяет сходимость и вычисляет интеграл по частям.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/screenshot_improper.png}
+    \caption{Пример работы программы для сходящегося несобственного интеграла}
+\end{figure}
+
+\subsection*{Набор 3: некорректные данные}
+Если левая граница не меньше правой, программа прекращает расчет:
+\begin{quote}
+    <<Левая граница интегрирования должна быть меньше правой.>>
+\end{quote}
+Если точность неположительна, выводится сообщение:
+\begin{quote}
+    <<Точность eps должна быть больше 0.>>
+\end{quote}
+Если функция не определена на выбранном интервале или несобственный интеграл расходится, программа выводит человекочитаемое сообщение об ошибке, например:
+\begin{quote}
+    <<Интеграл не существует>>
+\end{quote}
+
+\section*{Ссылка на GitHub}
+\url{https://github.com/juliakrasnoshtanova/itmo_compmath_lab3}
+
+\section*{Вывод}
+В ходе работы была реализована программа для численного интегрирования методами прямоугольников, трапеций и Симпсона. Точность контролируется правилом Рунге при начальном числе разбиений $n=4$; программа выводит результат, параметры расчета, график функции и сообщения об ошибках.
+
+\end{document}

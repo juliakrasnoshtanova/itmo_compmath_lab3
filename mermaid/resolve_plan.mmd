@@ -1,0 +1,47 @@
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 30}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["resolve plan"]
+    title --> input[/"Ввод: function, a, b"/]
+
+    input --> endpoints["points ← ∅<br/>проверить f(a) и f(b)"]
+    endpoints --> addleft{"f(a) конечно?"}
+    addleft -- "Нет" --> leftpoint["points ← points + a"]
+    addleft -- "Да" --> addright
+    leftpoint --> addright{"f(b) конечно?"}
+    addright -- "Нет" --> rightpoint["points ← points + b"]
+    addright -- "Да" --> scan
+    rightpoint --> scan["просмотреть 2048 частей<br/>и найти кандидаты разрыва"]
+
+    scan --> refine["уточнить кандидаты<br/>и подтвердить рост функции"]
+    refine --> unique["отсортировать точки<br/>и склеить близкие"]
+    unique --> init["singularities ← ∅<br/>i ← 0"]
+
+    init --> loop{"i < количество точек?"}
+    loop -- "Нет" --> segments["segments ← участки между<br/>границами и разрывами"]
+
+    loop -- "Да" --> powers["оценить показатель особенности<br/>слева и справа от точки"]
+    powers --> place{"где находится<br/>точка?"}
+    place -- "левая граница" --> leftconv{"правый показатель<br/>< 0.98?"}
+    place -- "правая граница" --> rightconv{"левый показатель<br/>< 0.98?"}
+    place -- "внутри" --> innerconv{"оба показателя<br/>< 0.98?"}
+
+    leftconv -- "Нет" --> divergent[/"Вывод: интеграл<br/>не существует"/]
+    rightconv -- "Нет" --> divergent
+    innerconv -- "Нет" --> divergent
+    divergent --> endfail(["Конец"])
+
+    leftconv -- "Да" --> append["singularities ← singularities + точка"]
+    rightconv -- "Да" --> append
+    innerconv -- "Да" --> append
+    append --> next["i ← i + 1"]
+    next --> loop
+
+    segments --> finite["проверить конечность f(x)<br/>на каждом участке"]
+    finite --> finiteok{"все значения<br/>конечны?"}
+    finiteok -- "Нет" --> errfinite[/"Вывод: функция не определена<br/>на выбранном интервале"/]
+    errfinite --> endfinite(["Конец"])
+    finiteok -- "Да" --> exact["exact ← точное значение,<br/>если оно задано"]
+    exact --> note["note ← описание найденных разрывов"]
+    note --> output[/"Вывод: IntegrationPlan"/]
+    output --> endok(["Конец"])

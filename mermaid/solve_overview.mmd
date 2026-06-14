@@ -1,0 +1,33 @@
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 30}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["solve"]
+    title --> input[/"Ввод: function, method, a, b, eps"/]
+
+    input --> range{"a < b?"}
+    range -- "Нет" --> errrange[/"Вывод: ошибка границ<br/>интервала"/]
+    errrange --> endrange(["Конец"])
+
+    range -- "Да" --> epscheck{"eps > 0?"}
+    epscheck -- "Нет" --> erreps[/"Вывод: ошибка точности"/]
+    erreps --> endeps(["Конец"])
+
+    epscheck -- "Да" --> plan["plan ← подготовить план<br/>интегрирования"]
+    plan --> regularparts{"есть участки<br/>для интегрирования?"}
+    regularparts -- "Нет" --> errempty[/"Вывод: интервал вырождается<br/>после исключения разрыва"/]
+    errempty --> endempty(["Конец"])
+
+    regularparts -- "Да" --> improper{"найдены точки<br/>разрыва?"}
+    improper -- "Нет" --> regular["segment ← единственный участок<br/>расчет ← уточнить по Рунге"]
+    improper -- "Да" --> impropercalc["расчет ← вычислить<br/>несобственный интеграл"]
+
+    regular --> result["сформировать IntegrationResult"]
+    impropercalc --> result
+    result --> exactknown{"точное значение<br/>известно?"}
+    exactknown -- "Да" --> errors["абсолютная ошибка ← |Iточн - I|<br/>относительная ошибка ← отношение к |Iточн|"]
+    exactknown -- "Нет" --> noerrors["ошибки ← не вычисляются"]
+
+    errors --> round["округлить I по eps"]
+    noerrors --> round
+    round --> output[/"Вывод: значение, n, h,<br/>оценка Рунге, статус"/]
+    output --> endok(["Конец"])
